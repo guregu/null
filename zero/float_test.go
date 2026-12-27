@@ -124,6 +124,27 @@ func TestMarshalFloat(t *testing.T) {
 	assertJSONEquals(t, data, "0", "null json marshal")
 }
 
+func TestMarshalInvalidNonFiniteFloat(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		value float64
+	}{
+		{"NaN", math.NaN()},
+		{"positive infinity", math.Inf(1)},
+		{"negative infinity", math.Inf(-1)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data, err := json.Marshal(NewFloat(tc.value, false))
+			if err != nil || string(data) != "0" {
+				t.Fatalf("marshal invalid Float: got %q, %v; want 0, nil", data, err)
+			}
+			if _, err := json.Marshal(NewFloat(tc.value, true)); err == nil {
+				t.Fatal("expected JSON marshal error for valid non-finite Float")
+			}
+		})
+	}
+}
+
 func TestMarshalFloatText(t *testing.T) {
 	f := FloatFrom(1.2345)
 	data, err := f.MarshalText()
