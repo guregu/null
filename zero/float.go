@@ -78,6 +78,7 @@ func (f *Float) UnmarshalText(text []byte) error {
 	var err error
 	f.Float64, err = strconv.ParseFloat(str, 64)
 	if err != nil {
+		f.Valid = false
 		return fmt.Errorf("zero: couldn't unmarshal text: %w", err)
 	}
 	f.Valid = f.Float64 != 0

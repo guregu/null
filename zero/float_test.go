@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"strconv"
 	"testing"
 )
 
@@ -281,5 +282,19 @@ func assertFloatEqualIsFalse(t *testing.T, a, b Float) {
 	t.Helper()
 	if a.Equal(b) {
 		t.Errorf("Equal() of Float{%v, Valid:%t} and Float{%v, Valid:%t} should return false", a.Float64, a.Valid, b.Float64, b.Valid)
+	}
+}
+
+func TestFloatUnmarshalTextErrorAfterValidInput(t *testing.T) {
+	for _, text := range []string{"bad", "1e999"} {
+		f := FloatFrom(1.25)
+		err := f.UnmarshalText([]byte(text))
+		var parseErr *strconv.NumError
+		if !errors.As(err, &parseErr) {
+			t.Fatalf("UnmarshalText(%q): expected a wrapped parse error, got %v", text, err)
+		}
+		if f.Valid || f.Ptr() != nil {
+			t.Errorf("UnmarshalText(%q): failed parse exposed %v as valid", text, f.Float64)
+		}
 	}
 }
