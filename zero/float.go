@@ -85,13 +85,13 @@ func (f *Float) UnmarshalText(text []byte) error {
 }
 
 // MarshalJSON implements json.Marshaler.
-// It will encode null if this Float is null.
+// It will encode zero if this Float is null.
 func (f Float) MarshalJSON() ([]byte, error) {
 	n := f.Float64
 	if !f.Valid {
 		n = 0
 	}
-	if math.IsInf(f.Float64, 0) || math.IsNaN(f.Float64) {
+	if math.IsInf(n, 0) || math.IsNaN(n) {
 		return nil, &json.UnsupportedValueError{
 			Value: reflect.ValueOf(f.Float64),
 			Str:   strconv.FormatFloat(f.Float64, 'g', -1, 64),
